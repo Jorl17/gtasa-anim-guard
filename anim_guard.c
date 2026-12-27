@@ -11,7 +11,7 @@
  * Each skipped model is in AppRecipes.AnimGuard.log, next to the .asi, up to MAX_LINES lines. */
 
 #include <windows.h>
-#include "../plugin-log/plugin_log.h"
+#include "plugin_log.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
