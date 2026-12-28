@@ -1,6 +1,6 @@
 # Animation Guard
 
-Fixes a crash that can happen when a person or an object loses its last animation, for example while someone is dying. Nothing else in the game changes.
+Fixes a crash that can happen when the last animation of a person or an object is removed, for example while someone is dying. Nothing else in the game changes.
 
 This is one part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game.
 
@@ -23,9 +23,9 @@ I normally install my whole game with [App Recipes](https://github.com/Jorl17/ap
 
 ## How it works
 
-**The problem.** In each frame, `RpAnimBlendClumpUpdateAnimations` (`0x4D34F0`) first moves all animations of a model forward, and animations that have faded out are removed there. Then the bones are posed from the animations that are left. The game skips a model that has no animation at the start of this function, but there is no check for a model that loses its last animation inside it. The code then reads through a null pointer at `0x4D1750`, and the game crashes.
+**The problem.** In each frame, `RpAnimBlendClumpUpdateAnimations` (`0x4D34F0`) first moves all animations of a model forward, and animations that have faded out are removed there. Then the bones are posed from the animations that are left. A model without an animation is skipped at the start of this function, but there is no check for a model whose last animation is removed inside it. The code then reads through a null pointer at `0x4D1750`, and the game crashes.
 
-**The fix.** We add the missing check between the two steps. When no animation is left, we skip the bones, and the model keeps its last pose for that frame. From the next frame on, the check at the start of the function is enough.
+**The fix.** We add the missing check between the two steps. When no animation is left, we skip the bones, and the model stays in the last pose for that frame. From the next frame on, the check at the start of the function is enough.
 
 We write a line to the log for each model that we skip, up to 200 lines.
 
@@ -52,7 +52,7 @@ The test runs the animation update from your own `gta_sa.exe` on a small model, 
     test_anim_guard.exe <gta_sa.exe> skip
     test_anim_guard.exe <gta_sa.exe> normal
 
-`crash` runs the code of the game without our change and reports the crash. `skip` does the same with our change. `normal` is a model that keeps its animation.
+`crash` runs the code of the game without our change and reports the crash. `skip` does the same with our change. `normal` is a model whose animation is not removed.
 
 ## Licence
 
